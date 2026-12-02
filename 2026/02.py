@@ -32,9 +32,8 @@ def b(data):
     pos = 0
     while instructions:
         current = pattern[pos % len(pattern)]
-        candidates = set(instructions)
-        for target in current + pattern[::-1]:
-            if target in candidates:
+        for target in (current, *pattern[::-1]):
+            if target in instructions:
                 break
         instructions[target] -= 1
         if instructions[target] == 0:
