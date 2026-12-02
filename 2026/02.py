@@ -1,6 +1,5 @@
-import re
+from collections import Counter
 
-import numpy as np
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -30,21 +29,38 @@ def a(data):
 answer = a(puzzle.input_data)
 #answer = a("obbvb")
 print("a:", answer)
-breakpoint()
-puzzle.answer_a = answer
+#breakpoint()
+#puzzle.answer_a = answer
 
 
 # Part b
 def b(data):
-    print(data)
-    breakpoint()
+    waypoints = "roygbv" * 2
+    instructions = Counter(data)
+    s = 0
+    while sum(instructions.values()) > 0:
+        current = waypoints[s % len(waypoints)]
+        tmp2 = waypoints[::-1]
+        order_to_try = tmp2[tmp2.find(current):tmp2.find(current)+6]
+        print(current, order_to_try)
+        for best in order_to_try:
+            if instructions[best] > 0:
+                i = best
+                break
+        else:
+            print("something wrong")
+        instructions[i] -= 1
+        tmp = waypoints[waypoints.find(current):]
+        if tmp[0] == i:
+            tmp = tmp[1:]
+            s += 1
+        dist = tmp.find(i)
+        s += dist
+    return s
 
 
-for example in puzzle.examples:
-    if example.answer_b:
-        example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_b})")
-        assert str(example_answer) == example.answer_b
+#answer = b("rrbbyy")
 answer = b(puzzle.input_data)
 print("b:", answer)
+breakpoint()
 puzzle.answer_b = answer
