@@ -10,17 +10,14 @@ puzzle = Puzzle(year=YEAR, day=DAY)
 
 # Part a
 def a(data):
-    waypoints = "roygbv" * 2
-    s = 0
-    for i in data:
-        current = waypoints[s % len(waypoints)]
-        next_chunk = waypoints[waypoints.find(current) :]
-        if next_chunk[0] == i:
-            next_chunk = next_chunk[1:]
-            s += 1
-        dist = next_chunk.find(i)
-        s += dist
-    return s
+    pattern = "roygbv"
+    pos = 0
+    for target in data:
+        while True:
+            pos += 1
+            if pattern[pos % len(pattern)] == target:
+                break
+    return pos
 
 
 answer = a(puzzle.input_data)
@@ -30,26 +27,23 @@ assert answer == 3415
 
 # Part b
 def b(data):
-    waypoints = "roygbv" * 2
+    pattern = "roygbv"
     instructions = Counter(data)
-    s = 0
-    while sum(instructions.values()) > 0:
-        current = waypoints[s % len(waypoints)]
-        reverse = waypoints[::-1]
-        best_start = reverse.find(current)
-        order_to_try = reverse[best_start : best_start + 6]
-        for best in order_to_try:
-            if instructions[best] > 0:
-                i = best
-                instructions[i] -= 1
+    pos = 0
+    while instructions:
+        current = pattern[pos % len(pattern)]
+        candidates = set(instructions)
+        for target in current + pattern[::-1]:
+            if target in candidates:
                 break
-        next_chunk = waypoints[waypoints.find(current) :]
-        if next_chunk[0] == i:
-            next_chunk = next_chunk[1:]
-            s += 1
-        dist = next_chunk.find(i)
-        s += dist
-    return s
+        instructions[target] -= 1
+        if instructions[target] == 0:
+            del instructions[target]
+        while True:
+            pos += 1
+            if pattern[pos % len(pattern)] == target:
+                break
+    return pos
 
 
 answer = b(puzzle.input_data)
