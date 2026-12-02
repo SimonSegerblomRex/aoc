@@ -11,26 +11,21 @@ puzzle = Puzzle(year=YEAR, day=DAY)
 # Part a
 def a(data):
     waypoints = "roygbv" * 2
-    program = data
     s = 0
     for i in data:
         current = waypoints[s % len(waypoints)]
-        tmp = waypoints[waypoints.find(current):]
-        if tmp[0] == i:
-            tmp = tmp[1:]
+        next_chunk = waypoints[waypoints.find(current) :]
+        if next_chunk[0] == i:
+            next_chunk = next_chunk[1:]
             s += 1
-        dist = tmp.find(i)
-        #print(i, current, tmp, dist)
-        #breakpoint()
+        dist = next_chunk.find(i)
         s += dist
     return s
 
 
 answer = a(puzzle.input_data)
-#answer = a("obbvb")
 print("a:", answer)
-#breakpoint()
-#puzzle.answer_a = answer
+assert answer == 3415
 
 
 # Part b
@@ -40,27 +35,23 @@ def b(data):
     s = 0
     while sum(instructions.values()) > 0:
         current = waypoints[s % len(waypoints)]
-        tmp2 = waypoints[::-1]
-        order_to_try = tmp2[tmp2.find(current):tmp2.find(current)+6]
-        print(current, order_to_try)
+        reverse = waypoints[::-1]
+        best_start = reverse.find(current)
+        order_to_try = reverse[best_start : best_start + 6]
         for best in order_to_try:
             if instructions[best] > 0:
                 i = best
+                instructions[i] -= 1
                 break
-        else:
-            print("something wrong")
-        instructions[i] -= 1
-        tmp = waypoints[waypoints.find(current):]
-        if tmp[0] == i:
-            tmp = tmp[1:]
+        next_chunk = waypoints[waypoints.find(current) :]
+        if next_chunk[0] == i:
+            next_chunk = next_chunk[1:]
             s += 1
-        dist = tmp.find(i)
+        dist = next_chunk.find(i)
         s += dist
     return s
 
 
-#answer = b("rrbbyy")
 answer = b(puzzle.input_data)
 print("b:", answer)
-breakpoint()
-puzzle.answer_b = answer
+assert answer == 5467
