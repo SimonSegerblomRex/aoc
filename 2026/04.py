@@ -1,5 +1,3 @@
-from math import ceil
-
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -12,19 +10,17 @@ puzzle = Puzzle(year=YEAR, day=DAY)
 def a(data):
     s = 0
     for line in data.splitlines():
-        for i in range(1, len(line) + 1):
-            pattern = dict(enumerate(line[:i]))
-            for j, l in enumerate(line):
-                p_idx = j % len(pattern)
+        for p_length in range(1, len(line) + 1):
+            pattern = dict(enumerate(line[:p_length]))
+            for l_idx, l_ch in enumerate(line):
+                p_idx = l_idx % p_length
                 if pattern[p_idx] == "?":
-                    pattern[p_idx] = l
-                elif l not in ("?", pattern[p_idx]):
+                    pattern[p_idx] = l_ch
+                elif l_ch not in ("?", pattern[p_idx]):
                     break
             else:
-                s += i
                 break
-        else:
-            s += i
+        s += p_length
     return s
 
 
