@@ -1,5 +1,4 @@
 from math import ceil
-import numpy as np
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -26,9 +25,7 @@ def a(data):
                 s += i
                 break
         else:
-            #breakpoint()
             s += i
-        print(line, i, pattern)
     return s
 
 for example in puzzle.examples:
@@ -38,20 +35,14 @@ for example in puzzle.examples:
         assert str(example_answer) == example.answer_a
 answer = a(puzzle.input_data)
 print("a:", answer)
-puzzle.answer_a = answer
+assert answer == 8124
 
 
 # Part b
 def b(data):
-    print(data)
-    breakpoint()
+    return a("".join(data.splitlines()))
 
 
-for example in puzzle.examples:
-    if example.answer_b:
-        example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_b})")
-        assert str(example_answer) == example.answer_b
 answer = b(puzzle.input_data)
 print("b:", answer)
-puzzle.answer_b = answer
+assert answer == 1574
