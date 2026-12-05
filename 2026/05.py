@@ -19,17 +19,17 @@ def get_funcs(data):
         if len(arg) == 1:
             func = eval(f'lambda x: {arg} if x == 0 else int(str(x) + "{arg}")')
         elif arg[0] == "*":
-            func = eval(f"lambda x: x * int({arg[1]})")
+            func = eval(f"lambda x: x * {arg[1]}")
         elif arg[0] == "/":
-            func = eval(f"lambda x: x // int({arg[1]})")
+            func = eval(f"lambda x: x // {arg[1]}")
         elif arg[2] == ">":
-            func = eval(f'lambda x: int(str(x).replace(*"{arg}".split("->")))')
+            func = eval(f'lambda x: int(str(x).replace({'"{}", "{}"'.format(*arg.split("->"))}))')
         elif arg == "oct":
             func = lambda x: int(oct(x)[2:])
         elif arg == "bksp":
             func = lambda x: int(str(x)[:-1] or 0)
         else:
-            raise ValueError("Unhandled button: ", arg)
+            raise ValueError(f"Unhandled button: {arg}")
         funcs.append(func)
     return funcs
 
