@@ -40,8 +40,8 @@ def a(data):
     numbers = set()
     for combos in product(funcs, repeat=3):
         val = 0
-        for f in combos:
-            numbers.add(val := f(val))
+        for func in combos:
+            numbers.add(val := func(val))
     return sum(numbers)
 
 
@@ -56,11 +56,14 @@ def b(data):
     numbers = set()
 
     def press(val_in):
-        new_vals = []
+        new_vals = set()
         for func in funcs:
             val = func(val_in)
             if val < 10000 and val not in numbers:
-                new_vals.append(val)
+                new_vals.add(val)
+        # Not possible to use
+        #   numbers |= new_vals
+        # here with python 3.13.5 (UnboundLocalError)
         numbers.update(new_vals)
         for val in new_vals:
             press(val)
