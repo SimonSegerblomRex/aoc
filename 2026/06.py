@@ -80,11 +80,13 @@ def b(data, target_coords, wanted_coord_id):
     while True:
         next_ = connections[curr] & border
         if not next_:
+            # Add center coord and break
+            coords[curr] = coords[curr] + direction
             break
         if len(next_) > 1:
             # Spiraling in...
             next_ -= connections[prevprev]
-            direction *=- 1j
+            direction *=- 1j  # Undo one turn
             assert len(next_) == 1
         next_ = next_.pop()
         coords[next_] = coords[curr] + direction
@@ -99,7 +101,7 @@ def b(data, target_coords, wanted_coord_id):
         if curr in corners:
             # Arrived at corner, turning
             direction *= 1j
-    # TODO: add center coord
+    # Flip, rotate, and translate coordinate system
     diff_coords = coords[2] - coords[1]
     diff_target = target_coords[2] - target_coords[1]
     swap_coords = abs(diff_coords.real) == abs(diff_target.imag)
