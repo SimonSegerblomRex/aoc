@@ -123,22 +123,15 @@ def b(data, target_coords, wanted_coord_id):
     diff_target = target_coords[2] - target_coords[1]
     swap_coords = abs(diff_coords.real) == abs(diff_target.imag)
     if swap_coords:
-        tmp = {}
-        for k, v in coords.items():
-            tmp[k] = v.imag + v.real * 1j
-        coords = tmp
+        coords = {k: v.imag + v.real * 1j for k, v in coords.items()}
     diff_coords = coords[2] - coords[1]
     sign_real = diff_coords.real / diff_target.real
     sign_imag = diff_coords.imag / diff_target.imag
-    tmp = {}
-    for k, v in coords.items():
-        tmp[k] = v.real * sign_real + v.imag * sign_imag * 1j
-    coords = tmp
-    dd = coords[1] - target_coords[1]
-    tmp = {}
-    for k, v in coords.items():
-        tmp[k] = v - dd
-    coords = tmp
+    coords = {
+        k: v.real * sign_real + v.imag * sign_imag * 1j for k, v in coords.items()
+    }
+    d = coords[1] - target_coords[1]
+    coords = {k: v - d for k, v in coords.items()}
     return f"{int(coords[wanted_coord_id].real)},{int(coords[wanted_coord_id].imag)}"
 
 
