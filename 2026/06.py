@@ -132,16 +132,21 @@ def b(data):
     #(29-18j)
     tmp = {}
     for k, v in coords.items():
-        tmp[k] = -v.imag + v.real * -1j
+        tmp[k] = -v.imag + v.real * -1j  # real input
+        #tmp[k] = v.imag + v.real * -1j  # example
     coords = tmp
-    dd = coords[1] - (47 + 30*1j)
+    dd = coords[1] - (47 + 30*1j)  # real input
+    #dd = coords[1] - (11 + 20*1j)  # example
     tmp = {}
     for k, v in coords.items():
         tmp[k] = v - dd
-    print(tmp[1])
-    print(tmp[2])
-    print(tmp[3])
+    coords = tmp
+    print(coords[1])
+    print(coords[2])
+    print(coords[3])
+    print(f"{int(coords[7].real)},{int(coords[7].imag)}")
     breakpoint()
+    print(f"{int(coords[2026].real)},{int(coords[2026].imag)}")
     return f"{int(coords[2026].real)},{int(coords[2026].imag)}"
 
 
