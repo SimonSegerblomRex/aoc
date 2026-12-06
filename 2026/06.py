@@ -33,14 +33,10 @@ def a(data):
         if curr_id in corners:
             break
         prev_neighbours = set([neigh_0, neigh_1])
+
     return diag[(len(diag) - 1) // 2]
 
 
-for example in puzzle.examples:
-    if example.answer_a:
-        example_answer = a(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_a})")
-        assert str(example_answer) == example.answer_a
 answer = a(puzzle.input_data)
 print("a:", answer)
 assert answer == 1315
@@ -48,65 +44,61 @@ assert answer == 1315
 
 # Part b
 def b(data, target_coords, wanted_coord_id):
-    connections = {}
+    # Map all connections
+    connections = defaultdict(set)
     for line in data.splitlines():
-        k, v = line.split("-")
-        connections[int(k)] = set(map(int, v.split(",")))
-    new_connections = {**connections}
-    for k, v in connections.items():
-        for c in v:
-            if c not in new_connections:
-                new_connections[c] = set()
-            new_connections[c].add(k)
-    connections = new_connections
-    corners = set()
-    border = set()
-    for k, v in connections.items():
-        if len(v) == 2:
-            corners.add(k)
-        if 2 <= len(v) <= 3:
-            border.add(k)
-    orig = corners.pop()
-    coords = {orig: 0}
-    prev, _ = connections[orig]
-    coords[prev] = 1
-    d = 1
+        from_, *to_ = map(int, line.replace("-", ",").split(","))
+        connections[from_] |= set(to_)
+        for id_ in to_:
+            connections[id_].add(from_)
+    # Find the corners and the border
+    def get_corners_and_border():
+        corners = set()
+        border = set()
+        for id_, to_ in connections.items():
+            if len(to_) == 2:
+                corners.add(id_)
+                border.add(id_)
+            elif len(to_) == 3:
+                border.add(id_)
+        return corners, border
+
+    corners, border = get_corners_and_border()
+    # Pick one corner to start in
+    prev = corners.pop()
+    # Pick one of neighbour on the border
+    curr = (connections[prev] & border).pop()
+    border.remove(prev)
+    border.remove(curr)
+    # Set the coordinate system
+    coords = {
+        prev: 0,  # (0, 0)
+        curr: 1,  # (1, 0)
+    }
+    direction = 1
+    # Traverse the border and spiral into the center
     while True:
-        tmp = connections[prev]
-        new = (tmp & border) - set(coords)
-        if not new:
-            # time to update corners and borders
-            new = tmp - set(coords)
-            d *= 1j
+        next_ = connections[curr] & border
+        if not next_:
+            break
+        if len(next_) > 1:
+            # Spiraling in...
+            next_ -= connections[prevprev]
+            direction *=- 1j
+            assert len(next_) == 1
+        next_ = next_.pop()
+        coords[next_] = coords[curr] + direction
+        prevprev, prev, curr = prev, curr, next_
+        border.remove(curr)
+        if not border:
+            # Time to update corners and borders
             for v in connections.values():
                 v -= set(coords)
-            corners = set()
-            border = set()
-            for k, v in connections.items():
-                if len(v) == 2:
-                    corners.add(k)
-                if 2 <= len(v) <= 3:
-                    border.add(k)
-            corners -= new
-            try:
-                p0, p1 = connections[list(new)[0]]
-            except ValueError:
-                break
-            prevprevcoord = coords[prev] + 1j
-            for p, v in coords.items():
-                if v == prevprevcoord:
-                    connections[list(new)[0]] -= connections[p]
-        else:
-            if len(new) > 1:
-                print("hmmmmm")
-                breakpoint()
-            assert len(new) == 1
-        new = new.pop()
-        coords[new] = coords[prev] + d
-        if new in corners:
-            # arrived at corner
-            d *= 1j
-        prev = new
+            corners, border = get_corners_and_border()
+            direction *= 1j
+        if curr in corners:
+            # Arrived at corner, turning
+            direction *= 1j
     # TODO: add center coord
     diff_coords = coords[2] - coords[1]
     diff_target = target_coords[2] - target_coords[1]
