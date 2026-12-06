@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -8,42 +10,29 @@ puzzle = Puzzle(year=YEAR, day=DAY)
 
 # Part a
 def a(data):
-    connections = {}
+    # Map all connections
+    connections = defaultdict(set)
     for line in data.splitlines():
-        k, v = line.split("-")
-        connections[int(k)] = set(map(int, v.split(",")))
-    new_connections = {**connections}
-    for k, v in connections.items():
-        for c in v:
-            if c not in new_connections:
-                new_connections[c] = set()
-            new_connections[c].add(k)
-    connections = new_connections
-    corners = []
-    for k, v in connections.items():
-        if len(v) == 2:
-            corners.append(k)
-    diag = [corners[0]]
-    prev_on_diag = corners[0]
-    p0 = -1
-    p1 = -1
+        from_, *to_ = map(int, line.replace("-", ",").split(","))
+        connections[from_] |= set(to_)
+        for id_ in to_:
+            connections[id_].add(from_)
+    # Find the corners
+    corners = set()
+    for id_, to_ in connections.items():
+        if len(to_) == 2:
+            corners.add(id_)
+    # Traverse the diagonal
+    curr_id = corners.pop()
+    prev_neighbours = set()
+    diag = [curr_id]
     while True:
-        connections[prev_on_diag]
-        tmp = connections[prev_on_diag]
-        try:
-            tmp.remove(p0)
-            tmp.remove(p1)
-        except KeyError:
-            pass
-        try:
-            p0, p1 = tmp
-        except ValueError:
+        neigh_0, neigh_1 = connections[curr_id] - prev_neighbours
+        curr_id = (connections[neigh_0] & connections[neigh_1] - {curr_id}).pop()
+        diag.append(curr_id)
+        if curr_id in corners:
             break
-        next_on_diag = connections[p0] & connections[p1]
-        next_on_diag.remove(prev_on_diag)
-        next_on_diag = next_on_diag.pop()
-        prev_on_diag = next_on_diag
-        diag.append(prev_on_diag)
+        prev_neighbours = set([neigh_0, neigh_1])
     return diag[(len(diag) - 1) // 2]
 
 
