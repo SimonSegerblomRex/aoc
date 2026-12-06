@@ -86,7 +86,6 @@ def b(data, target_coords, wanted_coord_id):
         if len(next_) > 1:
             # Spiraling in...
             next_ -= connections[prevprev]
-            direction *=- 1j  # Undo one turn
             assert len(next_) == 1
         next_ = next_.pop()
         coords[next_] = coords[curr] + direction
@@ -97,6 +96,8 @@ def b(data, target_coords, wanted_coord_id):
             for v in connections.values():
                 v -= set(coords)
             corners, border = get_corners_and_border()
+            # Remove next corner to avoid double turn
+            corners -= connections[curr] & border
             direction *= 1j
         if curr in corners:
             # Arrived at corner, turning
