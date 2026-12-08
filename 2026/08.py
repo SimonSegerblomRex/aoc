@@ -23,21 +23,22 @@ def a(data, extra=0):
     #
     # but only need to generate the password so that we have
     #
-    #   last_i + last_i
+    #   last_i + last_i + 1
     #
     # characters.
     last_i = int(-1 / 2 + np.sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
-    buf_size = last_i + last_i
+    buf_size = last_i + last_i + 1
     password = np.empty(buf_size, dtype=np.uint8)
     password[: len(seed)] = list(map(ord, list(seed)))
     l = len(seed)
     i = 0
     while l < buf_size:
         new_chunk = password[i : i + i + 1][::-1]
-        if l + len(new_chunk) > buf_size:
+        ld = len(new_chunk)
+        if l + ld > buf_size:
             new_chunk = new_chunk[:buf_size - l]
-        password[l : l + len(new_chunk)] = new_chunk
-        l += len(new_chunk)
+        password[l : l + ld] = new_chunk
+        l += ld
         i += 1
     # The two last chunks...
     i0 = last_i - 1
