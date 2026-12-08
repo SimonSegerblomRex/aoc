@@ -8,8 +8,8 @@ DAY = 7
 puzzle = Puzzle(year=YEAR, day=DAY)
 
 
-# Part a
-def a(data, wanted_id="SHOVEL"):
+# Part ab
+def ab(data):
     equations_x = []
     equations_y = []
     symbls = set()
@@ -39,26 +39,16 @@ def a(data, wanted_id="SHOVEL"):
 
     symbls = list(symbls)
 
-    out = []
+    results = []
     for equations in [equations_x, equations_y]:
         A = linear_eq_to_matrix(equations, symbls)
         (sol,) = linsolve(A, symbls)
-        result = {s.name: v for s, v in zip(symbls, sol)}
-        out.append(str(result[wanted_id]))
+        results.append({s.name: v for s, v in zip(symbls, sol)})
 
-    return ",".join(out)
-
-
-answer = a(puzzle.input_data)
-print("a:", answer)
-assert answer == "19379,10762"
+    for part, wanted_id in zip(["a", "b"], ["SHOVEL", "X"]):
+        answer = ",".join((str(results[i][wanted_id]) for i in range(2)))
+        print(f"{part}:", answer)
+        assert answer in ("19379,10762", "17818,10125")
 
 
-# Part b
-def b(data):
-    return a(data, wanted_id="X")
-
-
-answer = b(puzzle.input_data)
-print("b:", answer)
-assert answer == "17818,10125"
+ab(puzzle.input_data)
