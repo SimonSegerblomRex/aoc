@@ -1,6 +1,3 @@
-import re
-
-import numpy as np
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -10,19 +7,28 @@ puzzle = Puzzle(year=YEAR, day=DAY)
 
 
 # Part a
-def a(data):
+def a(data, extra=0):
     seed, start, length = [line.split(" ")[-1] for line in data.splitlines()]
-    start = int(start)
+    start = int(start) + extra
     length = int(length)
     password = seed
-    for i in range(start+length):
-        password += password[i:i + i + 1][::-1]
-        if len(password) >= start:
-            if len(password[start - 1:]) >= length:
-                break
-    breakpoint()
-    print(password[start - 1: start - 1 + length])
-    return password[start - 1: start - 1 + length]
+    i = 0
+    prev_chunk = ""
+    prevprev_chunk = ""
+    l = len(password)
+    while True:
+        if i > start:
+            break
+        new_chunk = password[:i + 1][::-1]
+        l += len(new_chunk)
+        password = (password + new_chunk)[1:100000000]
+        if l > start + length - 1:
+            break
+        prevprev_chunk, prev_chunk = prev_chunk, new_chunk
+        i += 1
+    tmp = prev_chunk + new_chunk
+    idx = l - 1 - len(tmp) + 2
+    return  tmp[start - idx : start - idx + length]
 
 
 for example in puzzle.examples:
@@ -32,13 +38,12 @@ for example in puzzle.examples:
         assert str(example_answer) == example.answer_a
 answer = a(puzzle.input_data)
 print("a:", answer)
-puzzle.answer_a = answer
+assert answer == "sdpbwhcbpghcssbw"
 
 
 # Part b
 def b(data):
-    print(data)
-    breakpoint()
+    return a(data, extra=100000000000000)
 
 
 for example in puzzle.examples:
