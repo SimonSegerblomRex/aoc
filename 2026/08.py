@@ -1,4 +1,4 @@
-import numpy as np
+from math import sqrt
 
 from aocd.models import Puzzle
 
@@ -26,9 +26,9 @@ def a(data, extra=0):
     #   last_i + last_i + 1
     #
     # characters.
-    last_i = int(-1 / 2 + np.sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
+    last_i = int(-1 / 2 + sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
     buf_size = last_i + last_i + 1
-    password = np.empty(buf_size, dtype=np.uint8)
+    password = bytearray(buf_size)
     password[: len(seed)] = list(map(ord, list(seed)))
     l = len(seed)
     i = 0
@@ -36,7 +36,7 @@ def a(data, extra=0):
         new_chunk = password[i : i + i + 1][::-1]
         ld = len(new_chunk)
         if l + ld > buf_size:
-            new_chunk = new_chunk[:buf_size - l]
+            new_chunk = new_chunk[: buf_size - l]
         password[l : l + ld] = new_chunk
         l += ld
         i += 1
@@ -46,9 +46,9 @@ def a(data, extra=0):
     c0 = password[i0 : i0 + i0 + 1][::-1]
     c1 = password[i1 : i1 + i1 + 1][::-1]
     generated_length = int(len(seed) + (1 + i1) / 2 * i1)
-    last_chunk = np.concatenate((c0, c1))
-    idx = generated_length - len(last_chunk)
-    return "".join(map(chr, last_chunk[start - idx : start - idx + length]))
+    c0.extend(c1)
+    idx = generated_length - len(c0)
+    return "".join(map(chr, c0[start - idx : start - idx + length]))
 
 
 for example in puzzle.examples:
