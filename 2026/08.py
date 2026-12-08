@@ -28,22 +28,23 @@ def a(data, extra=0):
     #   i_needed = -1/2 + sqrt(2*(i_last + i_last) + 1/4))
     #
     # iterations and then just flip the last chunk.
-    last_c_i = int(-1 / 2 + sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
-    last_p_i = int(-1 / 2 + sqrt(2 * (last_c_i + last_c_i) + 1 / 4)) + 1
-    buf_size = int(len(seed) + (last_p_i + 1) / 2 * last_p_i)
-    password = bytearray(buf_size)
-    password[: len(seed)] = list(map(ord, list(seed)))
-    p_length = len(seed)
-    c_length = 1
-    while p_length < buf_size:
-        new_chunk = password[c_length - 1 : c_length - 1 + c_length][::-1]
-        password[p_length : p_length + c_length] = new_chunk
-        p_length += c_length
-        c_length += 1
-    last_chunk = password[last_c_i : last_c_i + last_c_i + 1][::-1]
-    generated_length = int(len(seed) + (last_c_i + 1) / 2 * last_c_i)
+    i_last = int(-1 / 2 + sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
+    i_needed = int(-1 / 2 + sqrt(2 * (i_last + i_last) + 1 / 4)) + 1
+    buf_size = int(len(seed) + (i_needed + 1) / 2 * i_needed)
+    buf = bytearray(buf_size)
+    buf[: len(seed)] = list(map(ord, list(seed)))
+    size_used = len(seed)
+    chunk_size = 1
+    while size_used < buf_size:
+        new_chunk = buf[chunk_size - 1 : chunk_size - 1 + chunk_size][::-1]
+        buf[size_used : size_used + chunk_size] = new_chunk
+        size_used += chunk_size
+        chunk_size += 1
+    last_chunk = buf[i_last : i_last + i_last + 1][::-1]
+    generated_length = int(len(seed) + (i_last + 1) / 2 * i_last)
     idx = generated_length - len(last_chunk)
-    return "".join(map(chr, last_chunk[start - idx : start - idx + length]))
+    password = last_chunk[start - idx : start - idx + length]
+    return "".join(map(chr, password))
 
 
 for example in puzzle.examples:
