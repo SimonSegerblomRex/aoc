@@ -13,42 +13,37 @@ def a(data, extra=0):
     seed, start, length = [line.split(" ")[-1] for line in data.splitlines()]
     start = int(start) + extra
     length = int(length)
-    # The length of the password after iteration i is
+    # The length of the string after iteration i is
     #
     #   l = len(seed) + (i + 1) / 2 * i
     #
-    # The required password length is
+    # We can calucalte the number of iterations needed:
     #
-    #   start + length
+    #   i_last = -1/2 + sqrt(2*(l - len(seed)) + 1/4))
     #
-    # but only need to generate the password so that we have
+    # But we don't actually need to run these many iterations.
+    # i_last will use i_last charcteras starting as position i_last,
+    # so we only need to run
     #
-    #   last_i + last_i + 1
+    #   i_needed = -1/2 + sqrt(2*(i_last + i_last) + 1/4))
     #
-    # characters.
-    last_i = int(-1 / 2 + sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
-    buf_size = last_i + last_i + 1
+    # iterations and then just flip the last chunk.
+    last_c_i = int(-1 / 2 + sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
+    last_p_i = int(-1 / 2 + sqrt(2 * (last_c_i + last_c_i) + 1 / 4)) + 1
+    buf_size = int(len(seed) + (last_p_i + 1) / 2 * last_p_i)
     password = bytearray(buf_size)
     password[: len(seed)] = list(map(ord, list(seed)))
-    l = len(seed)
-    i = 0
-    while l < buf_size:
-        new_chunk = password[i : i + i + 1][::-1]
-        ld = len(new_chunk)
-        if l + ld > buf_size:
-            new_chunk = new_chunk[: buf_size - l]
-        password[l : l + ld] = new_chunk
-        l += ld
-        i += 1
-    # The two last chunks...
-    i0 = last_i - 1
-    i1 = last_i
-    c0 = password[i0 : i0 + i0 + 1][::-1]
-    c1 = password[i1 : i1 + i1 + 1][::-1]
-    generated_length = int(len(seed) + (1 + i1) / 2 * i1)
-    c0.extend(c1)
-    idx = generated_length - len(c0)
-    return "".join(map(chr, c0[start - idx : start - idx + length]))
+    p_length = len(seed)
+    c_length = 1
+    while p_length < buf_size:
+        new_chunk = password[c_length - 1 : c_length - 1 + c_length][::-1]
+        password[p_length : p_length + c_length] = new_chunk
+        p_length += c_length
+        c_length += 1
+    last_chunk = password[last_c_i : last_c_i + last_c_i + 1][::-1]
+    generated_length = int(len(seed) + (last_c_i + 1) / 2 * last_c_i)
+    idx = generated_length - len(last_chunk)
+    return "".join(map(chr, last_chunk[start - idx : start - idx + length]))
 
 
 for example in puzzle.examples:
