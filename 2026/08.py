@@ -48,8 +48,7 @@ def a(data, extra=0):
     generated_length = int(len(seed) + (1 + i1) / 2 * i1)
     last_chunk = np.concatenate((c0, c1))
     idx = generated_length - len(last_chunk)
-    last_chunk = "".join(map(chr, last_chunk))
-    return last_chunk[start - idx : start - idx + length]
+    return "".join(map(chr, last_chunk[start - idx : start - idx + length]))
 
 
 for example in puzzle.examples:
