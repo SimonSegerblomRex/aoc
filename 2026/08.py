@@ -13,29 +13,38 @@ def a(data, extra=0):
     seed, start, length = [line.split(" ")[-1] for line in data.splitlines()]
     start = int(start) + extra
     length = int(length)
-    password = np.empty(160000000, dtype=np.uint8)
-    password[:len(seed)] = list(map(ord, list(seed)))
+    last_i = int(-1 / 2 + np.sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
+    # The length of the password after iteration i is
+    #
+    #   l = len(seed) + (i + 1) / 2 * i
+    #
+    # The required password length is
+    #
+    #   start + length
+    #
+    # but only need to generate the password so that we have
+    #
+    #   last_i + last_i
+    #
+    # characters.
+    buf_size = last_i + last_i
+    password = np.empty(buf_size, dtype=np.uint8)
+    password[: len(seed)] = list(map(ord, list(seed)))
     l = len(seed)
     i = 0
-    while True:
-        solvable_length = int(len(seed) + (i + 1 + 1) / 2 * (i + 1))
-        print(solvable_length, i, l)
-        if solvable_length > start + length - 1:
-            break
+    while l < buf_size:
         new_chunk = password[i : i + i + 1][::-1]
-        try:
-            password[l: l + len(new_chunk)] = new_chunk
-        except ValueError:
-            break
+        if l + len(new_chunk) > buf_size:
+            new_chunk = new_chunk[:buf_size - l]
+        password[l : l + len(new_chunk)] = new_chunk
         l += len(new_chunk)
         i += 1
     # get the one or two chunks and reverse them
     password = "".join(map(chr, password[:l]))
-    ti = -1/2+np.sqrt(2*(l-len(seed))+1/4)
-    i0 = int(-1/2+np.sqrt(2*(start-len(seed))+1/4))
-    i1 = i0 + 1
-    c0 = password[i0: i0 + i0 + 1][::-1]
-    c1 = password[i1: i1 + i1 + 1][::-1]
+    i0 = last_i - 1
+    i1 = last_i
+    c0 = password[i0 : i0 + i0 + 1][::-1]
+    c1 = password[i1 : i1 + i1 + 1][::-1]
     tl = int(len(seed) + (1 + i1) / 2 * i1)
     tmp = c0 + c1
     idx = tl - len(tmp)
@@ -64,4 +73,4 @@ for example in puzzle.examples:
         assert str(example_answer) == "edebcaac"
 answer = b(puzzle.input_data)
 print("b:", answer)
-puzzle.answer_b = answer
+assert answer == "dppcsdpghwbsdpgc"
