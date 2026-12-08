@@ -13,7 +13,6 @@ def a(data, extra=0):
     seed, start, length = [line.split(" ")[-1] for line in data.splitlines()]
     start = int(start) + extra
     length = int(length)
-    last_i = int(-1 / 2 + np.sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
     # The length of the password after iteration i is
     #
     #   l = len(seed) + (i + 1) / 2 * i
@@ -27,6 +26,7 @@ def a(data, extra=0):
     #   last_i + last_i
     #
     # characters.
+    last_i = int(-1 / 2 + np.sqrt(2 * (start - len(seed)) + 1 / 4)) + 1
     buf_size = last_i + last_i
     password = np.empty(buf_size, dtype=np.uint8)
     password[: len(seed)] = list(map(ord, list(seed)))
@@ -39,16 +39,16 @@ def a(data, extra=0):
         password[l : l + len(new_chunk)] = new_chunk
         l += len(new_chunk)
         i += 1
-    # get the one or two chunks and reverse them
-    password = "".join(map(chr, password[:l]))
+    # The two last chunks...
     i0 = last_i - 1
     i1 = last_i
     c0 = password[i0 : i0 + i0 + 1][::-1]
     c1 = password[i1 : i1 + i1 + 1][::-1]
-    tl = int(len(seed) + (1 + i1) / 2 * i1)
-    tmp = c0 + c1
-    idx = tl - len(tmp)
-    return tmp[start - idx : start - idx + length]
+    generated_length = int(len(seed) + (1 + i1) / 2 * i1)
+    last_chunk = np.concatenate((c0, c1))
+    idx = generated_length - len(last_chunk)
+    last_chunk = "".join(map(chr, last_chunk))
+    return last_chunk[start - idx : start - idx + length]
 
 
 for example in puzzle.examples:
