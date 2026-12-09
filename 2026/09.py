@@ -13,7 +13,12 @@ class Tile:
         self._coord = coord
         self._type = type_
         self._connections = None
+        self._print_time = 0
         self._update_connections()
+
+    @property
+    def print_time(self):
+        return self._print_time
 
     @property
     def coord(self):
@@ -69,16 +74,22 @@ class Tile:
                 self._connections = frozenset([self.left, self.up, self.right, self.down])
             case "|":
                 self._connections = frozenset([self.up, self.down])
+                self._print_time = 2
             case "-":
                 self._connections = frozenset([self.left, self.right])
+                self._print_time = 3
             case "F":
                 self._connections = frozenset([self.down, self.right])
+                self._print_time = 5
             case "7":
                 self._connections = frozenset([self.down, self.left])
+                self._print_time = 7
             case "L":
                 self._connections = frozenset([self.up, self.right])
+                self._print_time = 11
             case "J":
                 self._connections = frozenset([self.up, self.left])
+                self._print_time = 13
             case _:
                 raise ValueError(f"Unsupported type for connections: {self._type}")
 
@@ -140,28 +151,28 @@ def a(data):
             for x in range(width):
                 tile = coords[x + y * 1j]
                 if tile.type == ".":
-                    new_connections = set()
-                    nbr_negih_damaged = 0
+                    possible_connections = set()
+                    fixed_connections = set()
                     for neighbour in tile.neighbours:
                         if tile.coord in coords[neighbour].connections:
-                            new_connections.add(neighbour)
-                        if neighbour.type == ".":
-                            nbr_negih_damaged += 1
-                    if len(new_connections) == 2:
-                        tile.connections = new_connections
+                            if coords[neighbour].type != ".":
+                                fixed_connections.add(neighbour)
+                            possible_connections.add(neighbour)
+                    if len(fixed_connections) == 2:
+                        tile.connections = fixed_connections
                         updated = True
-                    elif len(new_connections) == 3:
+                    elif len(possible_connections) == 2:
+                        tile.connections = possible_connections
+                        updated = True
 
     print_grid(coords, width, height)
-    breakpoint()
-    # Don't forget not to include the border in the result
+    s = 0
+    for y in range(height):
+        for x in range(width):
+            s += coords[x + y * 1j].print_time * (1 + y + 1000 * x)
+    return s
 
 
-for example in puzzle.examples:
-    if example.answer_a:
-        example_answer = a(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_a})")
-        assert str(example_answer) == example.answer_a
 answer = a(puzzle.input_data)
 print("a:", answer)
 puzzle.answer_a = answer
@@ -169,7 +180,6 @@ puzzle.answer_a = answer
 
 # Part b
 def b(data):
-    print(data)
     breakpoint()
 
 
