@@ -64,7 +64,7 @@ def a(data):
             s_start = s_nbr * s_width - s_nbr
             crystals = set()
             for y, line in enumerate(lines):
-                for x, c in enumerate(line[s_start:s_start+s_width]):
+                for x, c in enumerate(line[s_start : s_start + s_width]):
                     coord = x + y * 1j
                     match c:
                         case "@":
@@ -79,14 +79,9 @@ def a(data):
     return out
 
 
-for example in puzzle.examples:
-    if example.answer_a:
-        example_answer = a(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_a})")
-        assert str(example_answer) == example.answer_a
 answer = a(puzzle.input_data)
 print("a:", answer)
-puzzle.answer_a = answer
+assert answer == 48467607552
 
 
 # Part b
