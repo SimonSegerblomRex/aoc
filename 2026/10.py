@@ -104,7 +104,7 @@ def b_star(starts, goals, walls):
 
     i = 1
     while not open_set.empty():
-        _, _, curr_pos= open_set.get()
+        _, _, curr_pos = open_set.get()
         if curr_pos == tuple(goals):
             return int(g_score[tuple(curr_pos)])
 
@@ -124,9 +124,7 @@ def b_star(starts, goals, walls):
             tentative_g_score = g_score[tuple(curr_pos)] + 1
             if tentative_g_score < g_score[tuple(next_nodes)]:
                 g_score[tuple(next_nodes)] = tentative_g_score
-                f_score[tuple(next_nodes)] = tentative_g_score + h(
-                    next_nodes
-                )
+                f_score[tuple(next_nodes)] = tentative_g_score + h(next_nodes)
                 open_set.put(
                     (
                         f_score[tuple(next_nodes)],
@@ -160,24 +158,13 @@ def b(data):
         height = y + 1
         nbr_sections = len(robots)
         res = b_star(robots, shelters, crystals)
-        print(res)
         out *= res
     return out
 
 
-for example in puzzle.examples:
-    if example.answer_b:
-        example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {21 * 16 * 34})")
-        assert example_answer == 21 * 16 * 34
+example_answer = b(puzzle.examples[0].input_data)
+print(f"Example answer: {example_answer} (expecting: {21 * 16 * 34})")
+assert example_answer == 21 * 16 * 34
 answer = b(puzzle.input_data)
 print("b:", answer)
-puzzle.answer_b = answer
-"""37
-41
-47
-94
-461
-b: 3089670866
-wrong answer: That's not the right answer; your answer is too high.
-"""
+assert answer == 1118870972
