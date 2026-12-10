@@ -14,36 +14,35 @@ def a_star(start, goal, walls):
         return int(abs(goal.real - node.real) + abs(goal.imag - node.imag))
 
     open_set = queue.PriorityQueue()
-    # (f_score, dummy, pos, dir)
-    open_set.put((0, 0, start, 1))
+    # (f_score, dummy, pos)
+    open_set.put((0, 0, start))
 
     g_score = defaultdict(lambda: 1 << 30)
-    g_score[(start, 1)] = 0
+    g_score[start] = 0
 
     f_score = defaultdict(lambda: 1 << 30)
-    f_score[(start, 1)] = h(start)
+    f_score[start] = h(start)
 
     i = 1
     while not open_set.empty():
-        _, _, curr_pos, curr_dir = open_set.get()
+        _, _, curr_pos = open_set.get()
         if curr_pos == goal:
-            return int(g_score[(curr_pos, curr_dir)])
+            return int(g_score[curr_pos])
 
         dirs = {1, -1j, -1, 1j}
         for dir in dirs:
             next_node = curr_pos + dir
             if next_node in walls:
                 continue
-            tentative_g_score = g_score[(curr_pos, curr_dir)] + 1
-            if tentative_g_score < g_score[(next_node, dir)]:
-                g_score[(next_node, dir)] = tentative_g_score
-                f_score[(next_node, dir)] = tentative_g_score + h(next_node)
+            tentative_g_score = g_score[curr_pos] + 1
+            if tentative_g_score < g_score[next_node]:
+                g_score[next_node] = tentative_g_score
+                f_score[next_node] = tentative_g_score + h(next_node)
                 open_set.put(
                     (
-                        f_score[(next_node, dir)],
+                        f_score[next_node],
                         i,
                         next_node,
-                        dir,
                     )
                 )
                 i += 1
@@ -94,7 +93,7 @@ def b_star(starts, goals, walls):
         )
 
     open_set = queue.PriorityQueue()
-    # (f_score, dummy, pos, dir)
+    # (f_score, dummy, pos)
     open_set.put((0, 0, tuple(starts)))
 
     g_score = defaultdict(lambda: 1 << 30)
