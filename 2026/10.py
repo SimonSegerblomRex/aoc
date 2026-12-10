@@ -92,21 +92,24 @@ def b_star(starts, goals, walls):
             )
         )
 
+    starts = tuple(starts)
+    goals = tuple(goals)
+
     open_set = queue.PriorityQueue()
     # (f_score, dummy, pos)
-    open_set.put((0, 0, tuple(starts)))
+    open_set.put((0, 0, starts))
 
     g_score = defaultdict(lambda: 1 << 30)
-    g_score[tuple(starts)] = 0
+    g_score[starts] = 0
 
     f_score = defaultdict(lambda: 1 << 30)
-    f_score[tuple(starts)] = h(starts)
+    f_score[starts] = h(starts)
 
     i = 1
     while not open_set.empty():
         _, _, curr_pos = open_set.get()
-        if curr_pos == tuple(goals):
-            return int(g_score[tuple(curr_pos)])
+        if curr_pos == goals:
+            return int(g_score[curr_pos])
 
         dirs = {1, -1j, -1, 1j}
         for dir in dirs:
@@ -121,15 +124,16 @@ def b_star(starts, goals, walls):
                 next_nodes.append(next_node)
             if not proceed:
                 continue
-            tentative_g_score = g_score[tuple(curr_pos)] + 1
-            if tentative_g_score < g_score[tuple(next_nodes)]:
-                g_score[tuple(next_nodes)] = tentative_g_score
-                f_score[tuple(next_nodes)] = tentative_g_score + h(next_nodes)
+            next_nodes = tuple(next_nodes)
+            tentative_g_score = g_score[curr_pos] + 1
+            if tentative_g_score < g_score[next_nodes]:
+                g_score[next_nodes] = tentative_g_score
+                f_score[next_nodes] = tentative_g_score + h(next_nodes)
                 open_set.put(
                     (
-                        f_score[tuple(next_nodes)],
+                        f_score[next_nodes],
                         i,
-                        tuple(next_nodes),
+                        next_nodes,
                     )
                 )
                 i += 1
@@ -140,7 +144,6 @@ def b(data):
     out = 1
     regions = data.split("\n\n")
     for region in regions:
-        nbr_sections = region.count("@")
         crystals = set()
         robots = []
         shelters = []
@@ -156,7 +159,6 @@ def b(data):
                         crystals.add(coord)
         width = len(line)
         height = y + 1
-        nbr_sections = len(robots)
         res = b_star(robots, shelters, crystals)
         out *= res
     return out
