@@ -84,7 +84,7 @@ print("a:", answer)
 assert answer == 48467607552
 
 
-def b_star(starts, goals, walls, lim_x, lim_y):
+def b_star(starts, goals, walls):
     def h(nodes):
         return int(
             sum(
@@ -95,19 +95,19 @@ def b_star(starts, goals, walls, lim_x, lim_y):
 
     open_set = queue.PriorityQueue()
     # (f_score, dummy, pos, dir)
-    open_set.put((0, 0, starts, 1))
+    open_set.put((0, 0, tuple(starts)))
 
     g_score = defaultdict(lambda: 1 << 30)
-    g_score[(frozenset(starts), 1)] = 0
+    g_score[tuple(starts)] = 0
 
     f_score = defaultdict(lambda: 1 << 30)
-    f_score[(frozenset(starts), 1)] = h(starts)
+    f_score[tuple(starts)] = h(starts)
 
     i = 1
     while not open_set.empty():
-        _, _, curr_pos, curr_dir = open_set.get()
+        _, _, curr_pos= open_set.get()
         if set(curr_pos) == set(goals):
-            return int(g_score[(frozenset(curr_pos), curr_dir)])
+            return int(g_score[tuple(curr_pos)])
 
         dirs = {1, -1j, -1, 1j}
         for dir in dirs:
@@ -122,18 +122,17 @@ def b_star(starts, goals, walls, lim_x, lim_y):
                 next_nodes.append(next_node)
             if not proceed:
                 continue
-            tentative_g_score = g_score[(frozenset(curr_pos), curr_dir)] + 1
-            if tentative_g_score < g_score[(frozenset(next_nodes), dir)]:
-                g_score[(frozenset(next_nodes), dir)] = tentative_g_score
-                f_score[(frozenset(next_nodes), dir)] = tentative_g_score + h(
+            tentative_g_score = g_score[tuple(curr_pos)] + 1
+            if tentative_g_score < g_score[tuple(next_nodes)]:
+                g_score[tuple(next_nodes)] = tentative_g_score
+                f_score[tuple(next_nodes)] = tentative_g_score + h(
                     next_nodes
                 )
                 open_set.put(
                     (
-                        f_score[(frozenset(next_nodes), dir)],
+                        f_score[tuple(next_nodes)],
                         i,
-                        next_nodes,
-                        dir,
+                        tuple(next_nodes),
                     )
                 )
                 i += 1
@@ -161,11 +160,7 @@ def b(data):
         width = len(line)
         height = y + 1
         nbr_sections = len(robots)
-        # Max number of times it can make sense to push the same
-        # button in a row:
-        lim_x = (width - (nbr_sections + 1)) // nbr_sections - 1
-        lim_y = height - 2 - 1
-        res = b_star(robots, shelters, crystals, lim_x, lim_y)
+        res = b_star(robots, shelters, crystals)
         print(res)
         out *= res
     return out
@@ -174,8 +169,16 @@ def b(data):
 for example in puzzle.examples:
     if example.answer_b:
         example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_b})")
+        print(f"Example answer: {example_answer} (expecting: {21 * 16 * 34})")
         assert str(example_answer) == 21 * 16 * 34
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
+"""37
+41
+47
+94
+461
+b: 3089670866
+wrong answer: That's not the right answer; your answer is too high.
+"""
