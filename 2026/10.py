@@ -86,7 +86,7 @@ assert answer == 48467607552
 def b_star(starts, goals, walls):
     def h(nodes):
         return int(
-            sum(
+            max(
                 abs(goal.real - node.real) + abs(goal.imag - node.imag)
                 for node, goal in zip(nodes, goals)
             )
@@ -105,7 +105,7 @@ def b_star(starts, goals, walls):
     i = 1
     while not open_set.empty():
         _, _, curr_pos= open_set.get()
-        if set(curr_pos) == set(goals):
+        if curr_pos == tuple(goals):
             return int(g_score[tuple(curr_pos)])
 
         dirs = {1, -1j, -1, 1j}
@@ -169,7 +169,7 @@ for example in puzzle.examples:
     if example.answer_b:
         example_answer = b(example.input_data)
         print(f"Example answer: {example_answer} (expecting: {21 * 16 * 34})")
-        assert str(example_answer) == 21 * 16 * 34
+        assert example_answer == 21 * 16 * 34
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
