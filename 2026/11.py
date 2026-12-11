@@ -1,4 +1,3 @@
-import numpy as np
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -17,11 +16,9 @@ def a(data):
     return acc
 
 
-for example in puzzle.examples:
-    if example.answer_a:
-        example_answer = a(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {3545})")
-        assert example_answer == 3545
+example_answer = a(puzzle.examples[0].input_data)
+print(f"Example answer: {example_answer} (expecting: {3545})")
+assert example_answer == 3545
 answer = a(puzzle.input_data)
 print("a:", answer)
 puzzle.answer_a = answer
@@ -29,15 +26,24 @@ puzzle.answer_a = answer
 
 # Part b
 def b(data):
-    print(data)
-    breakpoint()
+    tmp = [2026]
+    for line in data.splitlines()[::-1]:
+        if not "if" in line:
+            if "acc +" in line:
+                n = int(line.split("acc +")[-1])
+            elif "- acc" in line:
+                n = int(line.split("- acc")[0].split("=")[1])
+            else:
+                print("!!!")
+            tmp = [t - n for t in tmp]
+        else:
+            breakpoint()
+    return len(set(tmp))
 
 
-for example in puzzle.examples:
-    if example.answer_b:
-        example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_b})")
-        assert str(example_answer) == example.answer_b
+example_answer = b(puzzle.examples[0].input_data)
+print(f"Example answer: {example_answer} (expecting: 40)")
+assert example_answer == 40
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
