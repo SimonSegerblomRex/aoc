@@ -43,25 +43,19 @@ def b(data):
             print("!!!")
         if cond:
             if cond[0] == "<":
-                new = [t if t < cond[1] else id_ for id_, t in zip(ids, tmp)]
-                new.extend(ids)
+                new = [t if t < cond[1] else 0 for id_, t in zip(ids, tmp)]
+                new.extend([id_ for id_ in ids if id_ >= cond[1]])
             else:
-                new = [t if t > cond[1] else id_ for id_, t in zip(ids, tmp)]
-                new.extend(ids)
+                new = [t if t > cond[1] else 0 for id_, t in zip(ids, tmp)]
+                new.extend([id_ for id_ in ids if id_ <= cond[1]])
         else:
             new = tmp
         ids = new
         ids = set(new)
+        ids -= {0}
         ids = list(ids)
         print(line, len(ids))
-    print(ids)
     ids = set(ids)
-    tmp = set()
-    print(len(ids))
-    for id_ in ids:
-        if a(data, acc=id_) == 2026:
-            tmp.add(id_)
-    ids = tmp
     return len(set(ids))
 
 
