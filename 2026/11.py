@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -24,54 +26,102 @@ puzzle.answer_a = answer
 
 
 # Part b
+@dataclass
+class Range:
+    lo: int
+    hi: int
+
+    @property
+    def len(self):
+       return self.hi - self.lo + 1
+
+    def lhs(self, n, comp, lim):
+        match comp:
+            case "<":
+                tmp_lo = self.lo - n
+                tmp_hi = self.hi - n
+                tmp = []
+                if tmp_lo < lim and tmp_hi < lim:
+                    tmp.append(Range(tmp_lo, tmp_hi))
+                if self.lo >= lim and self.hi >= lim:
+                    tmp.append(self)
+                return tmp
+            case ">":
+                tmp_lo = self.lo - n
+                tmp_hi = self.hi - n
+                tmp = []
+                if tmp_lo > lim and tmp_hi > lim:
+                    tmp.append(Range(tmp_lo, tmp_hi))
+                if self.lo <= lim and self.hi <= lim:
+                    tmp.append(self)
+                return tmp
+            case _:
+                return [Range(self.lo - n, self.hi - n)]
+
+    def rhs(self, n, comp, lim):
+        match comp:
+            case "<":
+                tmp_lo = n - self.hi
+                tmp_hi = n - self.lo
+                tmp = []
+                if tmp_lo < lim and tmp_hi < lim:
+                    tmp.append(Range(tmp_lo, tmp_hi))
+                if self.lo >= lim and self.hi >= lim:
+                    tmp.append(self)
+                return tmp
+            case ">":
+                tmp_lo = n - self.hi
+                tmp_hi = n - self.lo
+                tmp = []
+                if tmp_lo > lim and tmp_hi > lim:
+                    tmp.append(Range(tmp_lo, tmp_hi))
+                if self.lo <= lim and self.hi <= lim:
+                    tmp.append(self)
+                return tmp
+            case _:
+                return [Range(n - self.hi, n - self.lo)]
+
+    def __lt__(self, other):
+        if self.lo == other.lo:
+            return self.hi < other.hi
+        return self.lo < other.lo
+
+
+def reduce(ranges):
+    ranges = sorted(ranges)
+    out = [ranges.pop(0)]
+    for r in ranges:
+        if r.hi > out[-1].hi:
+            if r.lo <= out[-1].hi + 1:
+                out[-1].hi = r.hi
+            else:
+                out.append(r)
+    return out
+
+
 def b(data):
-    ids = [2026]
+    ranges = [Range(2026, 2026)]
     for line in data.splitlines()[::-1]:
         expr, *cond = line.split("=")[1].split("if")
         if cond:
             cond = cond.pop().split(" ")[-2:]
             cond[1] = int(cond[1])
         else:
-            cond = False
+            cond = [False, 0]
         if "acc +" in expr:
             n = int(expr.split("acc +")[-1])
-            tmp = [id_ - n for id_ in ids]
-        elif "- acc" in expr:
+            tmp = []
+            for r in ranges:
+                tmp.extend(r.lhs(n, cond[0], cond[1]))
+        else:
             n = int(expr.split("- acc")[0])
-            tmp = [n - id_ for id_ in ids]
-        else:
-            print("!!!")
-        if cond:
-            if cond[0] == "<":
-                new = [t if t < cond[1] else 0 for id_, t in zip(ids, tmp)]
-                new.extend([id_ for id_ in ids if id_ >= cond[1]])
-            else:
-                new = [t if t > cond[1] else 0 for id_, t in zip(ids, tmp)]
-                new.extend([id_ for id_ in ids if id_ <= cond[1]])
-        else:
-            new = tmp
-        ids = new
-        ids = set(new)
-        ids -= {0}
-        ids = list(ids)
-        print(line, len(ids))
-    ids = set(ids)
-    return len(set(ids))
+            tmp = []
+            for r in ranges:
+                tmp.extend(r.rhs(n, cond[0], cond[1]))
+        ranges = tmp
+        ranges = reduce(ranges)
+    return sum(r.len for r in ranges)
 
-
-"""
-acc = acc + 48 if acc < 460
-acc = 1538 - acc
-acc = 2109 - acc if acc > 1055
-acc = acc + 513
-acc = acc + -8 if acc > 1554
-acc = 3937 - acc
-acc = 4773 - acc if acc > 2385
-acc = acc + 1 if acc > 2380
-acc = 4765 - acc if acc < 2382
-acc = acc + -1 if acc < 2384
-acc = 4769 - acc if acc < 2385
-acc = acc + -359"""
 
 example_answer = b(puzzle.examples[0].input_data)
 print(f"Example answer: {example_answer} (expecting: 40)")
