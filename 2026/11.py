@@ -41,19 +41,19 @@ class Range:
                 tmp_lo = self.lo - n
                 tmp_hi = self.hi - n
                 tmp = []
-                if tmp_lo < lim and tmp_hi < lim:
-                    tmp.append(Range(tmp_lo, tmp_hi))
-                if self.lo >= lim and self.hi >= lim:
-                    tmp.append(self)
+                if tmp_lo < lim:
+                    tmp.append(Range(tmp_lo, min(tmp_hi, lim - 1)))
+                if self.hi >= lim:
+                    tmp.append(Range(max(self.lo, lim), self.hi))
                 return tmp
             case ">":
                 tmp_lo = self.lo - n
                 tmp_hi = self.hi - n
                 tmp = []
-                if tmp_lo > lim and tmp_hi > lim:
-                    tmp.append(Range(tmp_lo, tmp_hi))
-                if self.lo <= lim and self.hi <= lim:
-                    tmp.append(self)
+                if tmp_hi > lim:
+                    tmp.append(Range(max(tmp_lo, lim + 1), tmp_hi))
+                if self.lo <= lim:
+                    tmp.append(Range(self.lo, min(self.hi, lim)))
                 return tmp
             case _:
                 return [Range(self.lo - n, self.hi - n)]
@@ -64,19 +64,19 @@ class Range:
                 tmp_lo = n - self.hi
                 tmp_hi = n - self.lo
                 tmp = []
-                if tmp_lo < lim and tmp_hi < lim:
-                    tmp.append(Range(tmp_lo, tmp_hi))
-                if self.lo >= lim and self.hi >= lim:
-                    tmp.append(self)
+                if tmp_lo < lim:
+                    tmp.append(Range(tmp_lo, min(tmp_hi, lim - 1)))
+                if self.hi >= lim:
+                    tmp.append(Range(max(self.lo, lim), self.hi))
                 return tmp
             case ">":
                 tmp_lo = n - self.hi
                 tmp_hi = n - self.lo
                 tmp = []
-                if tmp_lo > lim and tmp_hi > lim:
-                    tmp.append(Range(tmp_lo, tmp_hi))
-                if self.lo <= lim and self.hi <= lim:
-                    tmp.append(self)
+                if tmp_hi > lim:
+                    tmp.append(Range(max(tmp_lo, lim + 1), tmp_hi))
+                if self.lo <= lim:
+                    tmp.append(Range(self.lo, min(self.hi, lim)))
                 return tmp
             case _:
                 return [Range(n - self.hi, n - self.lo)]
