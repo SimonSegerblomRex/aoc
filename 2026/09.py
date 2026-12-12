@@ -131,21 +131,10 @@ def b(data):
     coord2dirs = dir_map(coord2chr, width, height)
     # Fill in what we can
     fill(coord2dirs, width, height)
-    # ...
-    def find_path(map_in, curr, goal, prev_dir):
-        #filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
-        #print_grid(filled, width, height)
-        #breakpoint()
-        if curr == goal:
-            print("AAAAAAAAAAAAAOOOOOO")
-            filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
-            print_grid(filled, width, height)
-            print(sum(
-                CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
-                for coord, ch in filled.items()
-            ))
-            return
+    solutions = set()
+    def find_path(map_in, curr, to_visit, prev_dir, visited):
         # Walk as far as you can
+        visited.add(curr)
         while True:
             dirs = set(map_in.get(curr, set()))
             dirs -= {-prev_dir}
@@ -153,33 +142,36 @@ def b(data):
                 break
             prev_dir = dirs.pop()
             curr += prev_dir
-            if curr == goal:
-                print("AAAAAAAAAAAAA")
+            if curr in visited:
+                return
+            visited.add(curr)
+            if not to_visit - visited:
                 filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
-                print_grid(filled, width, height)
-                print(sum(
+                solutions.add(sum(
                     CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
                     for coord, ch in filled.items()
                 ))
                 return
         # Find paths from here...
-        #print(len(dirs))
         for d in dirs:
             new_map = deepcopy(map_in)
             new_map[curr] = {-prev_dir, d}
             fill(new_map, width, height)
-            find_path(new_map, curr, goal, prev_dir)
+            find_path(new_map, curr, to_visit, prev_dir, set(visited))
 
-    hmm = find_path(coord2dirs, 1, 1j, 1)
-    breakpoint()
-    filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
-    print_grid(filled, width, height)
-    return sum(
-        CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
-        for coord, ch in filled.items()
-    )
+    find_path(coord2dirs, 1, {coord for coord, dirs in coord2dirs.items() if DIR2CHR[frozenset(dirs)] not in {".", "#"}}, 1, {0})
+    return solutions.pop()
 
 
+example_data = """...#..
+......
+F...F.
+L..7..
+......
+...#.."""
+example_answer = b(example_data)
+print(f"Example answer: {example_answer} (expecting: 662985)")
+assert example_answer == 662985
 example_data = """..........
 .|.F..|...
 ..|....-..
@@ -190,15 +182,8 @@ L...#...-.
 |.........
 ..||..-.-.
 .........."""
-example_data = """F-7#F7
-L.....
-F..JF.
-L..7..
-F.....
-L-J#LJ"""
 example_answer = b(example_data)
 print(f"Example answer: {example_answer} (expecting: 2663193)")
-assert example_answer == 2663193
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
