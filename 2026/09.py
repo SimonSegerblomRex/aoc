@@ -1,3 +1,8 @@
+import sys
+from copy import deepcopy
+
+sys.setrecursionlimit(20000)
+
 from aocd.models import Puzzle
 
 YEAR = 2026
@@ -60,17 +65,7 @@ def dir_map(coord2chr, width, height):
     return out
 
 
-def a(data):
-    coord2chr = dict()
-    for y, line in enumerate(data.splitlines()):
-        for x, c in enumerate(line):
-            coord = x + y * 1j
-            coord2chr[coord] = c
-    width = x + 1
-    height = y + 1
-    coords = set(coord2chr)
-    coord2dirs = dir_map(coord2chr, width, height)
-    # Fill in what we can
+def fill(coord2dirs, width, height):
     updated = True
     while updated:
         updated = False
@@ -93,8 +88,21 @@ def a(data):
                     elif len(open_connections) == 2:
                         coord2dirs[coord] = open_connections
                         updated = True
+
+
+def a(data):
+    coord2chr = dict()
+    for y, line in enumerate(data.splitlines()):
+        for x, c in enumerate(line):
+            coord = x + y * 1j
+            coord2chr[coord] = c
+    width = x + 1
+    height = y + 1
+    coords = set(coord2chr)
+    coord2dirs = dir_map(coord2chr, width, height)
+    # Fill in what we can
+    fill(coord2dirs, width, height)
     filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
-    print_grid(filled, width, height)
     return sum(
         CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
         for coord, ch in filled.items()
@@ -112,14 +120,85 @@ assert answer == 7962637561
 
 # Part b
 def b(data):
+    coord2chr = dict()
+    for y, line in enumerate(data.splitlines()):
+        for x, c in enumerate(line):
+            coord = x + y * 1j
+            coord2chr[coord] = c
+    width = x + 1
+    height = y + 1
+    coords = set(coord2chr)
+    coord2dirs = dir_map(coord2chr, width, height)
+    # Fill in what we can
+    fill(coord2dirs, width, height)
+    # ...
+    def find_path(map_in, curr, goal, prev_dir):
+        #filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
+        #print_grid(filled, width, height)
+        #breakpoint()
+        if curr == goal:
+            print("AAAAAAAAAAAAAOOOOOO")
+            filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
+            print_grid(filled, width, height)
+            print(sum(
+                CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
+                for coord, ch in filled.items()
+            ))
+            return
+        # Walk as far as you can
+        while True:
+            dirs = set(map_in.get(curr, set()))
+            dirs -= {-prev_dir}
+            if len(dirs) != 1:
+                break
+            prev_dir = dirs.pop()
+            curr += prev_dir
+            if curr == goal:
+                print("AAAAAAAAAAAAA")
+                filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in map_in.items()}
+                print_grid(filled, width, height)
+                print(sum(
+                    CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
+                    for coord, ch in filled.items()
+                ))
+                return
+        # Find paths from here...
+        #print(len(dirs))
+        for d in dirs:
+            new_map = deepcopy(map_in)
+            new_map[curr] = {-prev_dir, d}
+            fill(new_map, width, height)
+            find_path(new_map, curr, goal, prev_dir)
+
+    hmm = find_path(coord2dirs, 1, 1j, 1)
     breakpoint()
+    filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
+    print_grid(filled, width, height)
+    return sum(
+        CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
+        for coord, ch in filled.items()
+    )
 
 
-for example in puzzle.examples:
-    if example.answer_b:
-        example_answer = b(example.input_data)
-        print(f"Example answer: {example_answer} (expecting: {example.answer_b})")
-        assert str(example_answer) == example.answer_b
+example_data = """..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+.........."""
+example_data = """F-7#F7
+L.....
+F..JF.
+L..7..
+F.....
+L-J#LJ"""
+example_answer = b(example_data)
+print(f"Example answer: {example_answer} (expecting: 2663193)")
+assert example_answer == 2663193
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
