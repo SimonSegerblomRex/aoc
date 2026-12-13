@@ -1,7 +1,6 @@
 import sys
 from copy import copy, deepcopy
-
-sys.setrecursionlimit(20000)
+from functools import cache
 
 from aocd.models import Puzzle
 
@@ -123,13 +122,55 @@ print("a:", answer)
 assert answer == 7962637561
 
 
-def connected(map_in):
-    import networkx as nx
-    G = nx.Graph()
-    for coord, dirs in map_in.items():
+def fill2(coord2dirs, width, height):
+    damaged = [coord for coord, dirs in coord2dirs.items() if len(dirs) == 3]
+    damaged.extend([coord for coord, dirs in coord2dirs.items() if len(dirs) == 4])
+    while True:
+        if not damaged:
+            break
+        print(len(damaged))
+        coord = damaged.pop(0)
+        dirs = coord2dirs[coord]
+        open_connections = set()
+        fixed_connections = set()
         for d in dirs:
-            G.add_edge(coord, coord + d)
-    return nx.is_connected(G)
+            neigh = coord + d
+            if -d in coord2dirs.get(neigh, set()):
+                open_connections.add(d)
+                if len(coord2dirs[neigh]) == 2:
+                    fixed_connections.add(d)
+        open_connections -= fixed_connections
+        if len(fixed_connections) != 1:
+            damaged.append(coord)
+            continue
+        fixed_connection = fixed_connections.pop()
+        bad_connections = set()
+        for d in open_connections:
+            tmp_map = deepcopy(coord2dirs)
+            tmp = coord + d
+            tmp_map[coord] = {fixed_connection, d}
+            tmp_map[tmp] -= {d}
+            fill(tmp_map, width, height)
+            path = []
+            prev_dir = d
+            while True:
+                dirs = tmp_map[tmp]
+                dirs -= {-prev_dir}
+                if len(dirs) != 1:
+                    break
+                path.append(tmp)
+                prev_dir = dirs.pop()
+                tmp += prev_dir
+            if coord in path:
+                bad_connections.add(d)
+        good_connections = open_connections - bad_connections
+        if len(good_connections) == 1:
+            coord2dirs[coord] = {fixed_connection, good_connections.pop()}
+            fill(coord2dirs, width, height)
+            damaged = [coord for coord, dirs in coord2dirs.items() if len(dirs) == 3]
+            damaged.extend([coord for coord, dirs in coord2dirs.items() if len(dirs) == 4])
+        else:
+            damaged.append(coord)
 
 
 # Part b
@@ -145,48 +186,9 @@ def b(data):
     coord2dirs = dir_map(coord2chr, width, height)
     # Fill in what we can
     fill(coord2dirs, width, height)
-    # ...
-    filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
-    to_visit = {coord for coord, c in filled.items() if c not in {"#"}}
-
-    solutions = []
-    def visit(path):
-        new_map = deepcopy(coord2dirs)
-        for i in range(1, len(path) - 1):
-            prev_dir = path[i] - path[i - 1]
-            next_dir = path[i + 1] - path[i]
-            new_map[path[i]] = {-prev_dir, next_dir}
-        new_map[0] = {1, 1j}  # FIXME
-
-        fill(new_map, width, height)
-
-        node = path[-1]
-        prev_dir = path[-1] - path[-2]
-
-        # if not connected(new_map):
-        #     print("bra")
-        #     return
-
-        if not to_visit - set(path):
-            solutions.append(new_map)
-            return
-
-        dirs = new_map[node] - {-prev_dir}
-        for d in dirs:
-            if node + d in path:
-                continue
-            if node + d not in to_visit - set(path):
-                continue
-            if -d not in new_map[node + d]:
-                continue
-            new_path = copy(path)
-            new_path.append(node + d)
-            visit(new_path)
-
-
-    visit([-1j, 0, 1])
-    coord2dirs = solutions[0]
-    fill(coord2dirs, width, height)
+    fill2(coord2dirs, width, height)
+    print_from_dirs(coord2dirs, width, height)
+    breakpoint()
     filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
     return sum(
         CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
@@ -215,6 +217,7 @@ L...#...-.
 .........."""
 example_answer = b(example_data)
 print(f"Example answer: {example_answer} (expecting: 2663193)")
+assert example_answer == 2663193
 answer = b(puzzle.input_data)
 print("b:", answer)
 puzzle.answer_b = answer
