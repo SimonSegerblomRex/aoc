@@ -150,38 +150,41 @@ def b(data):
     to_visit = {coord for coord, c in filled.items() if c not in {"#"}}
 
     solutions = []
-    def visit(map_in, node, prev_dir, path):
-        while True:
-            if set(path) == to_visit:
-                solutions.append(map_in)
-                return
-            if node in path:
-                return
-            path.append(node)
-            dirs = coord2dirs[node] - {-prev_dir}
-            if len(dirs) != 1:
-                break
-            prev_dir = dirs.pop()
-            node += prev_dir
-        print(len(path) / len(to_visit))
-        for d in dirs:
-            new_map = deepcopy(map_in)
-            new_map[node] = {-prev_dir, d}
-            for n in {1, -1j, -1, 1j} - new_map[node]:
-                tmp = new_map.get(node + n, set())
-                tmp -= {-n}
-                if len(tmp) == 1:
-                    print("111")
-                    break
-            else:
-                fill(new_map, width, height)
-                # Check if ther are any disconnected nodes
-                if not connected(new_map):
-                    print("bra")
-                    continue
-                visit(new_map, node + d, d, copy(path))
+    def visit(path):
+        new_map = deepcopy(coord2dirs)
+        for i in range(1, len(path) - 1):
+            prev_dir = path[i] - path[i - 1]
+            next_dir = path[i + 1] - path[i]
+            new_map[path[i]] = {-prev_dir, next_dir}
+        new_map[0] = {1, 1j}  # FIXME
 
-    visit(coord2dirs, 1, 1, [0])
+        fill(new_map, width, height)
+
+        node = path[-1]
+        prev_dir = path[-1] - path[-2]
+
+        # if not connected(new_map):
+        #     print("bra")
+        #     return
+
+        if not to_visit - set(path):
+            solutions.append(new_map)
+            return
+
+        dirs = new_map[node] - {-prev_dir}
+        for d in dirs:
+            if node + d in path:
+                continue
+            if node + d not in to_visit - set(path):
+                continue
+            if -d not in new_map[node + d]:
+                continue
+            new_path = copy(path)
+            new_path.append(node + d)
+            visit(new_path)
+
+
+    visit([-1j, 0, 1])
     coord2dirs = solutions[0]
     fill(coord2dirs, width, height)
     filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
