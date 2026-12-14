@@ -70,28 +70,35 @@ def dir_map(coord2chr, width, height):
 
 
 def fill(coord2dirs, width, height):
+    map_in = deepcopy(coord2dirs)
     updated = True
     while updated:
         updated = False
         for y in range(height):
             for x in range(width):
                 coord = x + y * 1j
-                dirs = coord2dirs[coord]
+                dirs = map_in[coord]
                 if len(dirs) > 2:
                     open_connections = set()
                     fixed_connections = set()
                     for d in dirs:
                         neigh = coord + d
-                        if -d in coord2dirs.get(neigh, set()):
+                        if -d in map_in.get(neigh, set()):
                             open_connections.add(d)
-                            if len(coord2dirs[neigh]) == 2:
+                            if len(map_in[neigh]) == 2:
                                 fixed_connections.add(d)
                     if len(fixed_connections) == 2:
-                        coord2dirs[coord] = fixed_connections
+                        map_in[coord] = fixed_connections
                         updated = True
                     elif len(open_connections) == 2:
-                        coord2dirs[coord] = open_connections
+                        map_in[coord] = open_connections
                         updated = True
+                    else:
+                        # Check so that things aren't broken
+                        if len(open_connections) < 2:
+                            print("AAAA")
+                            return
+    return map_in
 
 
 def a(data):
@@ -105,7 +112,7 @@ def a(data):
     coords = set(coord2chr)
     coord2dirs = dir_map(coord2chr, width, height)
     # Fill in what we can
-    fill(coord2dirs, width, height)
+    coord2dirs = fill(coord2dirs, width, height)
     filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
     return sum(
         CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
@@ -122,55 +129,90 @@ print("a:", answer)
 assert answer == 7962637561
 
 
-def fill2(coord2dirs, width, height):
-    damaged = [coord for coord, dirs in coord2dirs.items() if len(dirs) == 3]
-    damaged.extend([coord for coord, dirs in coord2dirs.items() if len(dirs) == 4])
+def cycle(map_in, coord):
+    path = [coord]
+    d = list(map_in[coord])[0]
     while True:
-        if not damaged:
+        coord += d
+        if coord in path:
+            return True
+        path.append(coord)
+        d = map_in[coord] - {-d}
+        if len(d) > 1:
             break
-        print(len(damaged))
+        d = d.pop()
+    return False
+
+
+def fill2(coord2dirs, width, height):
+    map_in = deepcopy(coord2dirs)
+    damaged = [coord for coord, dirs in map_in.items() if len(dirs) > 2]
+    while damaged:
+        #print(len(damaged))
         coord = damaged.pop(0)
-        dirs = coord2dirs[coord]
-        open_connections = set()
-        fixed_connections = set()
-        for d in dirs:
-            neigh = coord + d
-            if -d in coord2dirs.get(neigh, set()):
-                open_connections.add(d)
-                if len(coord2dirs[neigh]) == 2:
-                    fixed_connections.add(d)
-        open_connections -= fixed_connections
-        if len(fixed_connections) != 1:
-            damaged.append(coord)
-            continue
-        fixed_connection = fixed_connections.pop()
-        bad_connections = set()
-        for d in open_connections:
-            tmp_map = deepcopy(coord2dirs)
-            tmp = coord + d
-            tmp_map[coord] = {fixed_connection, d}
-            tmp_map[tmp] -= {d}
-            fill(tmp_map, width, height)
-            path = []
-            prev_dir = d
-            while True:
-                dirs = tmp_map[tmp]
-                dirs -= {-prev_dir}
-                if len(dirs) != 1:
-                    break
-                path.append(tmp)
-                prev_dir = dirs.pop()
-                tmp += prev_dir
-            if coord in path:
-                bad_connections.add(d)
-        good_connections = open_connections - bad_connections
-        if len(good_connections) == 1:
-            coord2dirs[coord] = {fixed_connection, good_connections.pop()}
-            fill(coord2dirs, width, height)
-            damaged = [coord for coord, dirs in coord2dirs.items() if len(dirs) == 3]
-            damaged.extend([coord for coord, dirs in coord2dirs.items() if len(dirs) == 4])
-        else:
-            damaged.append(coord)
+        dirs = map_in[coord]
+        if len(dirs) > 2:
+            open_connections = set()
+            fixed_connections = set()
+            for d in dirs:
+                neigh = coord + d
+                if -d in map_in.get(neigh, set()):
+                    open_connections.add(d)
+                    if len(map_in[neigh]) == 2:
+                        fixed_connections.add(d)
+            if len(fixed_connections) == 2:
+                map_in[coord] = fixed_connections
+                continue
+            elif len(open_connections) == 2:
+                map_in[coord] = open_connections
+                continue
+            else:
+                if len(fixed_connections) > 2:
+                    # Messed up...
+                    print("mess")
+                    return None
+                # What should we do...
+                if len(open_connections) == 3:
+                    # Check the open connections
+                    if not len(fixed_connections) == 1:
+                        damaged.append(coord)
+                        continue
+                    orig = copy(map_in[coord])
+                    fixed_connection = fixed_connections.pop()
+                    candidates = set()
+                    for d in open_connections:
+                        tmp = deepcopy(map_in)
+                        tmp[coord] = {fixed_connection, d}
+                        tmp = fill(tmp, width, height)
+                        # check cycles
+                        if tmp is not None and not cycle(tmp, coord):
+                            candidates.add(d)
+                    if len(candidates) == 1:
+                        print(coord)
+                        map_in[coord] = {fixed_connection, candidates.pop()}
+                        print_from_dirs(map_in, width, height)
+                        breakpoint()
+                        continue
+                    else:
+                        # TODO: Handle more than one candidate...
+                        # check for cycles?
+                        # Give up and restore this coord
+                        map_in[coord] = orig
+                        damaged.append(coord)
+                elif len(open_connections) == 4:
+                    # Let's assume that we don't need to
+                    # handle this case and that there will
+                    # always be something with only 3.
+                    damaged.append(coord)
+                # Check so that things aren't broken
+                elif len(open_connections) < 1:
+                    # Something is broken...
+                    print("AA")
+                    return None
+                else:
+                    return None
+    # Check...
+    return map_in
 
 
 # Part b
@@ -185,8 +227,8 @@ def b(data):
     coords = set(coord2chr)
     coord2dirs = dir_map(coord2chr, width, height)
     # Fill in what we can
-    fill(coord2dirs, width, height)
-    fill2(coord2dirs, width, height)
+    coord2dirs = fill(coord2dirs, width, height)
+    coord2dirs = fill2(coord2dirs, width, height)
     print_from_dirs(coord2dirs, width, height)
     breakpoint()
     filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in coord2dirs.items()}
