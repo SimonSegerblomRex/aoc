@@ -178,40 +178,47 @@ def fill3(coord2dirs, width, height):
     map_in = deepcopy(coord2dirs)
     path_length = len([coord for coord, dirs in map_in.items() if len(dirs) != 0])
     damaged = [coord for coord, dirs in map_in.items() if len(dirs) > 2]
-    print(len(damaged))
-    if not damaged:
-        return coord2dirs
-    coord = damaged.pop(0)
-    dirs = map_in[coord]
-    for d0, d1 in combinations(dirs, 2):
-        tmp = deepcopy(map_in)
-        tmp[coord] = {d0, d1}
-        br = False
-        for dd in {1, -1j, -1, 1j} - {d0, d1}:
-            tt = tmp.get(coord + dd, set([2, 2, 2]))
-            tt -= {-dd}
-            if len(tt) < 2:
-                br = True
-        if br:
+    while True:
+        print(len(damaged))
+        if not damaged:
+            return map_in
+        coord = damaged.pop(0)
+        dirs = map_in[coord]
+        if len(dirs) == 2:
             continue
-        tmp = fill(tmp, width, height)
-        cc = cycles(tmp)
-        if cc:
-            if len(cc) == 1 and len(cc[0]) == path_length:
-                print("Done")
-                return tmp
-            print("cycles...")
+        for d0, d1 in combinations(dirs, 2):
+            tmp = deepcopy(map_in)
+            tmp[coord] = {d0, d1}
+            br = False
+            for dd in {1, -1j, -1, 1j} - {d0, d1}:
+                tt = tmp.get(coord + dd, set([2, 2, 2]))
+                tt -= {-dd}
+                if len(tt) < 2:
+                    br = True
+            if br:
+                continue
+            tmp = fill(tmp, width, height)
+            cc = cycles(tmp)
+            if cc:
+                if len(cc) == 1 and len(cc[0]) == path_length:
+                    print("Done")
+                    return tmp
+                continue
+            # all good..?
+            tmp = fill3(tmp, width, height)
+            if not tmp:
+                continue
+            break
+        else:
+            damaged.append(coord)
             continue
-        # all good..?
-        tmp = fill3(tmp, width, height)
-        if not tmp:
-            continue
-        #breakpoint()
-        return tmp
-    print("hmm")
-    print_from_dirs(tmp, width, height)
-    print()
-    return tmp
+        map_in = tmp
+        #     #breakpoint()
+        #     return tmp
+        # print("hmm")
+        # print_from_dirs(tmp, width, height)
+        # print()
+        # return tmp
 
 
 # Part b
