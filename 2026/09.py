@@ -163,147 +163,56 @@ def cycle(map_in, coord):
         d = d.pop()
 
 
+def cycles(map_in):
+    import networkx as nx
+    G = nx.Graph()
+    for coord, dirs in map_in.items():
+        if len(dirs) != 2:
+            continue
+        for d in dirs:
+            G.add_edge(coord, coord + d)
+    return list(nx.simple_cycles(G))
+
+
 def fill3(coord2dirs, width, height):
     map_in = deepcopy(coord2dirs)
     path_length = len([coord for coord, dirs in map_in.items() if len(dirs) != 0])
     damaged = [coord for coord, dirs in map_in.items() if len(dirs) > 2]
+    print(len(damaged))
+    if not damaged:
+        return coord2dirs
     coord = damaged.pop(0)
     dirs = map_in[coord]
     for d0, d1 in combinations(dirs, 2):
         tmp = deepcopy(map_in)
         tmp[coord] = {d0, d1}
-        abort = False
+        br = False
         for dd in {1, -1j, -1, 1j} - {d0, d1}:
             tt = tmp.get(coord + dd, set([2, 2, 2]))
             tt -= {-dd}
             if len(tt) < 2:
-                print("!!!")
-                print(dd)
-                abort = True
-                break
-        if abort:
+                br = True
+        if br:
             continue
         tmp = fill(tmp, width, height)
-        for ccc in tmp:
-            if not tmp[ccc]:
-                print("0")
-                continue
-            if len(tmp[ccc]) == 1:
-                print("1")
-                abort = True
-                break
-            cc, pp = cycle(tmp, ccc)
-            if cc:
-                # cycle...
-                if len(pp) == path_length:
-                    print("Done")
-                    print_from_dirs(tmp, width, height)
-                    #breakpoint()
-                    filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in tmp.items()}
-                    print(sum(
-                        CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
-                        for coord, ch in filled.items()
-                    ))
-                    exit()
-                    return tmp
-                # small cycle...
-                abort = True
-                break
-        if abort:
+        cc = cycles(tmp)
+        if cc:
+            if len(cc) == 1 and len(cc[0]) == path_length:
+                print("Done")
+                return tmp
+            print("cycles...")
+            continue
+        # all good..?
+        tmp = fill3(tmp, width, height)
+        if not tmp:
             continue
         #breakpoint()
-        # all good..?
-        return fill3(tmp, width, height)
+        return tmp
+    print("hmm")
+    print_from_dirs(tmp, width, height)
+    print()
+    return tmp
 
-
-def fill2(coord2dirs, width, height):
-    map_in = deepcopy(coord2dirs)
-    damaged = [coord for coord, dirs in map_in.items() if len(dirs) > 2]
-    path_length = len([coord for coord, dirs in map_in.items() if len(dirs) != 0])
-    while damaged:
-        print(len(damaged))
-        coord = damaged.pop(0)
-        dirs = map_in[coord]
-        open_connections = set()
-        fixed_connections = set()
-        for d in dirs:
-            neigh = coord + d
-            if -d in map_in.get(neigh, set()):
-                open_connections.add(d)
-                if len(map_in[neigh]) == 2:
-                    fixed_connections.add(d)
-        if len(fixed_connections) == 2:
-            if len(open_connections) > 2:
-                breakpoint()
-            continue
-        # Should have at least 3 open connections
-        if len(open_connections) < 3:
-            print("Why not open...")
-            breakpoint()
-        # Should have less than 2 fixed connections
-        if not len(fixed_connections) < 2:
-            print("Why fixed...")
-            breakpoint()
-            print("ok")
-        orig = copy(map_in[coord])
-        candidates = set()
-        for d0, d1 in combinations(open_connections,2):
-            if fixed_connections:
-                if not fixed_connections & {d0, d1}:
-                    continue
-            tmp = deepcopy(map_in)
-            tmp[coord] = {d0, d1}
-            abort = False
-            for dd in {1, -1j, -1, 1j} - tmp[coord]:
-                tt = tmp.get(coord + dd, set([2, 2, 2]))
-                tt -= {-dd}
-                if len(tt) < 2:
-                    abort = True
-            if abort:
-                continue
-            tmp = fill(tmp, width, height)
-            if tmp is None:
-                continue
-            #print()
-            #print_from_dirs(tmp, width, height)
-            #print()
-            # check cycles
-            #for dd in {0, 1, -1j, -1, 1j, 1 -1j, -1 -1j, -1 + 1j, 1 + 1j}:
-            for ccc in tmp:
-                #if coord + dd not in tmp:
-                #    continue
-                if not tmp[ccc]:
-                    continue
-                if len(tmp[ccc]) == 1:
-                    break
-                cc, pp = cycle(tmp, ccc)
-                if cc:
-                    # cycle...
-                    if len(pp) == path_length:
-                        print("Done")
-                        return tmp
-                    # small cycle...
-                    break
-            else:
-                # all good..?
-                cc, pp = cycle(tmp, 0)
-                if cc:
-                    if len(pp) == path_length:
-                        print("Done")
-                        filled = {coord: DIR2CHR[frozenset(dirs)] for coord, dirs in tmp.items()}
-                        print(sum(
-                            CHR2TIME[ch] * (1 + int(coord.imag) + 1000 * int(coord.real))
-                            for coord, ch in filled.items()
-                        ))
-                        exit()
-                        return tmp
-                    breakpoint()
-                    print("naj")
-                    damaged.append(coord)
-                    continue
-                continue
-
-    return
 
 # Part b
 def b(data):
@@ -327,15 +236,15 @@ def b(data):
     )
 
 
-#example_data = """...#..
-#......
-#F...F.
-#L..7..
-#......
-#...#.."""
-#example_answer = b(example_data)
-#print(f"Example answer: {example_answer} (expecting: 662985)")
-#assert example_answer == 662985
+example_data = """...#..
+......
+F...F.
+L..7..
+......
+...#.."""
+example_answer = b(example_data)
+print(f"Example answer: {example_answer} (expecting: 662985)")
+assert example_answer == 662985
 example_data = """..........
 .|.F..|...
 ..|....-..
