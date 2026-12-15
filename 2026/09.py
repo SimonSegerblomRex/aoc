@@ -179,6 +179,9 @@ def fill2(coord2dirs, width, height):
         orig = copy(map_in[coord])
         candidates = set()
         for d0, d1 in combinations(open_connections,2):
+            if fixed_connections:
+                if not fixed_connections & {d0, d1}:
+                    continue
             tmp = deepcopy(map_in)
             tmp[coord] = {d0, d1}
             tmp = fill(tmp, width, height)
@@ -186,17 +189,21 @@ def fill2(coord2dirs, width, height):
             #print_from_dirs(tmp, width, height)
             #print()
             # check cycles
-            cc, pp = cycle(tmp, coord)
-            if cc:
-                # cycle...
-                if len(pp) == path_length:
-                    print("Done")
-                    return tmp
-                # small cycle...
-                continue
-            # all good..?
-            map_in = tmp
-            break
+            for dd in {0, 1, -1j, -1, 1j} - tmp[coord]:
+                if coord + dd not in tmp:
+                    continue
+                cc, pp = cycle(tmp, coord + dd)
+                if cc:
+                    # cycle...
+                    if len(pp) == path_length:
+                        print("Done")
+                        return tmp
+                    # small cycle...
+                    break
+            else:
+                # all good..?
+                map_in = tmp
+                break
     # Check...
     return map_in
 
